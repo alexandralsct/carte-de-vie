@@ -38,7 +38,7 @@ for (const [nom, profil] of [['App téléphone', TEL], ['App ordinateur', ORDI]]
       ok(!!an && an.items.length === 1 && an.items[0].text === 'Architecte de démonstration F/H (https://exemple.org/offre-1)' && an.items[0].done === false && !!an.items[0].id && !!an.id, nom + ' : au premier Oui, la rubrique « Annonces » est créée avec l\'offre (intitulé + lien)');
       ok(t.rub.length === 3 && t.rub[0].items.length === 1, nom + ' : les autres rubriques ne sont pas touchées');
       ok(t._m > 0 && t._f && t._f.rub > 0, nom + ' : _m et _f.rub mis à jour');
-      ok((d['meta/cockpit_masques'] || {}).ids && d['meta/cockpit_masques'].ids.length === 1, nom + ' : l\'offre est retirée de « À valider » (cockpit_masques)');
+      ok((d['meta/cockpit_masques'] || {}).ids && d['meta/cockpit_masques'].ids.length === 2 && d['meta/cockpit_masques'].ids.some(k => k.startsWith('~')), nom + ' : l\'offre est retirée de « À valider » (cockpit_masques)');
       ok(await carteOffres().locator('.vprop').count() === 1 && !/Architecte de démonstration/.test(await carteOffres().textContent()), nom + ' : elle disparaît de la liste');
       await carteOffres().locator('.vprop').first().locator('.offoui').click(); await p.waitForTimeout(900);
       d = await lis(); an = d['espaces/travail'].rub.filter(r => r.name === 'Annonces');
