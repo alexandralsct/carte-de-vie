@@ -1,7 +1,7 @@
 /* Hors ligne pour la variante « style LIFE » : cache des fichiers de l'app, réseau pour le reste.
-/* Numéro affiché (id="ver" dans index.html) : un chiffre par position : V.0.0.1.9, puis V.0.0.2.0… (règle de la propriétaire) ; à changer avec C ci-dessous. */
+/* Numéro affiché (id="ver" dans index.html) : un chiffre par position : V.0.0.5.1 (30/11), puis V.0.0.5.2… (règle de la propriétaire) ; à changer avec C ci-dessous. */
    Cache propre à la variante (préfixe carte-life-) ; pas de contrôle d'empreinte (le contenu privé n'est pas dans ce dossier). */
-const C = "carte-life-v23";
+const C = "carte-life-v24";
 const FILES = ["./", "./index.html", "./life-style.css", "./app.js", "./manifest.webmanifest",
   "./logo-a-192.png", "./logo-a-512.png", "./logo-a-maskable-512.png",
   "./fonts/instrument-sans.woff2", "./fonts/plex-mono-400.woff2", "./fonts/plex-mono-500.woff2"];
