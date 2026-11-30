@@ -1,4 +1,4 @@
-/* Variante « style LIFE » (V.0.0.19) : la tuile « À traiter » (déjà présente) montre ses tâches puis la même liste que « À valider » de la carte (propositions,
+/* Variante « style LIFE » (V.0.0.1.9) : la tuile « À traiter » (déjà présente) montre ses tâches puis la même liste que « À valider » de la carte (propositions,
    veille sans ce qui a été écarté, suggestions des espaces, espace « À traiter ») ; « Traiter dans la carte » ouvre l'écran
    À valider de la carte (#valider). Données de démonstration neutres, GitHub simulé. Usage : python3 -m http.server 8767
    (racine du dépôt), puis node tests/variante-a-valider.mjs. Deux parties : App téléphone puis App ordinateur. */

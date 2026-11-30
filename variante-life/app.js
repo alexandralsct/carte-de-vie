@@ -174,7 +174,7 @@
   }
 
 
-  /* ---------- À valider (V.0.0.19, demande du 30/11) : la même liste que « À valider » de la carte, mutualisée dans la tuile
+  /* ---------- À valider (V.0.0.1.9, demande du 30/11) : la même liste que « À valider » de la carte, mutualisée dans la tuile
      « À traiter » (pas de tuile en plus) : ses tâches, puis propositions, veille (sans ce qui a été écarté), suggestions des espaces.
      Pour répondre (valider, Non merci…), le bouton ouvre l'écran « À valider » de la carte, qui seule écrit. */
   var NOM_SOURCE = { CAND: 'Candidatures prêtes', JOB: 'Offres d\'emploi', EMPLOI: 'Offres d\'emploi', IMMO: 'Immobilier', APPART: 'Appartement',
