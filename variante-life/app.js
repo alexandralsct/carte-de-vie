@@ -81,8 +81,9 @@
     var nav = $('tuiles');
     nav.textContent = '';
     var moi = { cle: 'moi', nom: 'Moi', badge: 0, couleur: '#002FA7' };
+    var av = aValider().total;
     [moi].concat(espaces().map(function (e, i) {
-      return { cle: e._cle, nom: e.name || 'Sans nom', badge: tachesOuvertes(e), couleur: e.color || '#002FA7', rang: i, icone: e.icon || e.id };
+      return { cle: e._cle, nom: e.name || 'Sans nom', badge: tachesOuvertes(e) + (norme(e.name) === 'a traiter' ? av : 0), couleur: e.color || '#002FA7', rang: i, icone: e.icon || e.id };
     })).forEach(function (t) {
       var b = el('button', 'tuile' + (t.cle === choisi ? ' on' : '') + (t.nom.length > 14 ? ' long' : t.nom.length > 9 ? ' moyen' : ''));
       b.type = 'button';
@@ -172,6 +173,60 @@
     return carte;
   }
 
+
+  /* ---------- À valider (V.0.0.19, demande du 30/11) : la même liste que « À valider » de la carte, mutualisée dans la tuile
+     « À traiter » (pas de tuile en plus) : ses tâches, puis propositions, veille (sans ce qui a été écarté), suggestions des espaces.
+     Pour répondre (valider, Non merci…), le bouton ouvre l'écran « À valider » de la carte, qui seule écrit. */
+  var NOM_SOURCE = { CAND: 'Candidatures prêtes', JOB: 'Offres d\'emploi', EMPLOI: 'Offres d\'emploi', IMMO: 'Immobilier', APPART: 'Appartement',
+    'META-COMM': 'Communication', 'META-PROSPECT': 'Clients possibles', 'SIDE-LAB': 'Side business' };
+  function norme(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/s\b/g, '').trim(); }
+  function aValider() {
+    var r = { props: [], anciennes: [], veilles: [], sugg: [], traiter: [], total: 0 };
+    if (!donnees) return r;
+    var now = Date.now();
+    ((donnees['meta/propositions'] || {}).liste || []).forEach(function (x) {
+      if (!x || !(x.etat === 'nouvelle' || x.etat === 'a_decider' || (x.etat === 'plus_tard' && (x.revoir || 0) <= now))) return;
+      (now - Date.parse(x.quand || x.t || 0) > 7 * 864e5 ? r.anciennes : r.props).push(x);
+    });
+    var C = donnees['meta/cockpit'] || {}, M = ((donnees['meta/cockpit_masques'] || {}).ids) || [], vus = {};
+    [].concat(C.a_relire || [], C.alertes || []).filter(function (e) { return e && e.objet; }).forEach(function (e) {
+      var k = e.type + '|' + e.quand + '|' + e.objet, n = norme(e.objet);
+      if (M.indexOf(k) >= 0 || M.indexOf('~' + n) >= 0 || vus[n]) return;
+      vus[n] = 1; r.veilles.push(e);
+    });
+    r.veilles.sort(function (a, b) { return String(b.quand).localeCompare(String(a.quand)); });
+    espaces().forEach(function (e) {
+      if ((e.prio || 2) !== 1) (e.sugg || []).forEach(function (s) { if (s && !s.done && (s.titre || s.texte)) r.sugg.push({ e: e, s: s }); });
+      if (norme(e.name) === 'a traiter') (e.tasks || []).forEach(function (t) { if (t && !t.done) r.traiter.push(t); });
+    });
+    r.total = r.props.length + r.anciennes.length + r.veilles.length + r.sugg.length;
+    return r;
+  }
+  function rendreValider(fil) {
+    var a = aValider();
+    if (!a.total) return;
+    fil.appendChild(el('p', 'titre-section', 'À valider'));
+    fil.appendChild(bulle(a.total + ' élément' + (a.total > 1 ? 's' : '') + ' à valider, comme dans ta carte. Pour répondre, ouvre-les dans la carte.', false));
+    fil.appendChild(pilulesRapides([['Traiter dans la carte', function () { location.href = '../#valider'; }]]));
+    var dateFr = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+    var prop = function (x) { var d = x.data || {}; return ['p' + x.id, x.titre || d.text || d.titre || 'Proposition',
+      [(x.etat === 'a_decider' ? 'À décider' + (x.raison ? ' : ' + x.raison : '') : 'Proposition') + (x.source ? ' · ' + x.source : ''), x.pourquoi || ''].filter(Boolean), '◇']; };
+    var sections = [['Propositions', a.props.map(prop)], ['Propositions plus anciennes', a.anciennes.map(prop)]];
+    var G = {};
+    a.veilles.forEach(function (e) { var s = e.source || 'Veille'; (G[s] = G[s] || []).push(e); });
+    Object.keys(G).forEach(function (s) {
+      sections.push([(NOM_SOURCE[s] || s) + ' : ' + G[s].length, G[s].map(function (e) {
+        return ['v' + (e.id || e.type + e.quand), e.objet, [[dateFr(e.quand), e.detail || ''].filter(Boolean).join(' · ')], '•'];
+      })]);
+    });
+    sections.push(['Suggestions des espaces', a.sugg.map(function (x) { return ['s' + (x.s.id || x.s.t), x.s.titre || x.s.texte, [x.e.name || ''], '•']; })]);
+    sections.forEach(function (s) {
+      if (!s[1].length) return;
+      fil.appendChild(el('p', 'titre-section', s[0]));
+      s[1].forEach(function (it) { var c = ligneItem(it[1], it[2], it[0], it[3]); it[2].forEach(function (d) { if (d) c.appendChild(el('p', 'detail', d)); }); fil.appendChild(c); });
+    });
+  }
+
   function rendreFil() {
     var fil = $('fil');
     fil.textContent = '';
@@ -233,9 +288,11 @@
         fil.appendChild(ligneItem(it[1], it[2], it[0], it[3]));
       });
     });
-    if (!sections.some(function (s) { return s[1].length; })) {
+    var estATraiter = norme(e.name) === 'a traiter';
+    if (!sections.some(function (s) { return s[1].length; }) && !(estATraiter && aValider().total)) {
       fil.appendChild(bulle('Rien dans cet espace pour l\'instant.', false));
     }
+    if (estATraiter) rendreValider(fil);
   }
 
   function rendre() {
