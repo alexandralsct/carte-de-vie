@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.56 ne connaît pas Ubuntu 26.04 (03/12)
     timeout-minutes: 40
     env:
       URL: http://localhost:8767/index.html
